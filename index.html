@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petualangan Seru IPAS</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; }
+    
+    body {
+      font-family: 'Fredoka', 'Trebuchet MS', sans-serif;
+      background-image: url('https://i.imgur.com/sP6CWga.png');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      overflow: hidden;
+      filter: blur(0px);
+    }
+
+    .game-container {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background-image: url('https://i.imgur.com/sP6CWga.png');
+      background-size: cover;
+      background-position: center;
+      background-blend-mode: screen;
+      background-color: rgba(102, 126, 234, 0.4);
+    }
+
+    #slide-intro {
+      backdrop-filter: blur(1px);
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(102, 126, 234, 0.15) 100%);
+    }
+
+    .slide {
+      height: 100%;
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      animation: slideIn 0.6s ease-out;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .bounce-animation {
+      animation: bounce 0.8s infinite;
+    }
+
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .title-main {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: #FFD700;
+      text-shadow: 4px 4px 0px rgba(0,0,0,0.5), 0 0 20px rgba(255, 215, 0, 0.6);
+      margin-bottom: 20px;
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      font-size: 2rem;
+      color: #FFFFFF;
+      text-shadow: 3px 3px 0px rgba(0,0,0,0.4), 0 0 15px rgba(255, 255, 255, 0.5);
+      margin-bottom: 30px;
+      font-weight: 700;
+    }
+
+    .btn-play {
+      padding: 20px 50px;
+      font-size: 1.8rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 0px rgba(0,0,0,0.2);
+    }
+
+    .btn-play:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 11px 0px rgba(0,0,0,0.2);
+    }
+
+    .btn-play:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0px rgba(0,0,0,0.2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+      color: white;
+    }
+
+    .emoji-large {
+      font-size: 4rem;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .emoji-medium {
+      font-size: 3rem;
+      display: inline-block;
+      margin: 0 10px;
+    }
+
+    .card-content {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 30px;
+      padding: 30px;
+      max-width: 90%;
+      width: 100%;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .question-title {
+      font-size: 1.5rem;
+      color: #667eea;
+      font-weight: 800;
+      margin-bottom: 30px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin: 30px 0;
+    }
+
+    .option-btn {
+      padding: 20px;
+      font-size: 1.1rem;
+      border: 3px solid #ddd;
+      border-radius: 20px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .option-btn:hover {
+      border-color: #667eea;
+      background: #f0f4ff;
+      transform: translateY(-3px);
+    }
+
+    .option-btn.selected {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .option-btn.correct {
+      background: #43e97b;
+      color: white;
+      border-color: #43e97b;
+      animation: pulse 0.6s ease-out;
+    }
+
+    .option-btn.incorrect {
+      background: #f5576c;
+      color: white;
+      border-color: #f5576c;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .score-box {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+      padding: 20px 30px;
+      border-radius: 20px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin: 20px 0;
+      display: inline-block;
+    }
+
+    .level-indicator {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      padding: 15px 25px;
+      border-radius: 20px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin: 10px 0;
+      display: inline-block;
+    }
+
+    .feedback-message {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 20px 0;
+      animation: slideIn 0.6s ease-out;
+    }
+
+    .feedback-correct {
+      color: #43e97b;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .feedback-incorrect {
+      color: #f5576c;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .explanation {
+      background: rgba(102, 126, 234, 0.1);
+      padding: 20px;
+      border-radius: 15px;
+      margin: 20px 0;
+      font-size: 1rem;
+      color: #333;
+      border-left: 5px solid #667eea;
+    }
+
+    .matching-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin: 30px 0;
+    }
+
+    .match-column {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .match-item {
+      padding: 18px;
+      background: white;
+      border: 3px solid #ddd;
+      border-radius: 15px;
+      cursor: grab;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.3s ease;
+      user-select: none;
+    }
+
+    .match-item:hover {
+      border-color: #667eea;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .match-item.selected {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .match-item.matched {
+      background: #43e97b;
+      color: white;
+      border-color: #43e97b;
+    }
+
+    .image-guess-box {
+      background: white;
+      border: 3px dashed #667eea;
+      border-radius: 20px;
+      padding: 30px;
+      margin: 20px 0;
+      font-size: 5rem;
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);
+      transition: width 0.5s ease;
+      border-radius: 10px;
+    }
+
+    .character {
+      font-size: 4rem;
+      margin: 0 10px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+
+    .btn-nav {
+      padding: 12px 25px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-nav:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .icon-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin: 0 auto 10px;
+    }
+
+    .tips-box {
+      background: rgba(255,255,255,0.2);
+      border: 2px solid white;
+      border-radius: 15px;
+      padding: 15px 20px;
+      color: white;
+      font-size: 1rem;
+      margin: 15px 0;
+      font-weight: 500;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <audio id="bgm" loop style="display: none;">
+   <source src="https://raw.githubusercontent.com/cchm98/cendy/main/Through_the_Sunny_Grove.mp3" type="audio/mpeg">
+  </audio>
+  <style>
+    .audio-controls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: rgba(102, 126, 234, 0.9);
+      border-radius: 50px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .audio-controls:hover {
+      background: rgba(102, 126, 234, 1);
+      transform: scale(1.05);
+    }
+    .audio-controls span {
+      color: white;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .audio-controls p {
+      color: white;
+      font-size: 0.9rem;
+      font-weight: bold;
+      margin: 0;
+    }
+  </style>
+  <div class="game-container"><!-- SLIDE 1: PEMBUKA -->
+   <div class="slide active" id="slide-intro">
+    <div>
+     <div class="emoji-large float-animation">
+      🌍
+     </div>
+     <h1 class="title-main" id="game-title">Petualangan Seru IPAS</h1>
+     <p class="subtitle" style="font-size: 1.8rem; color: #FFF700; text-shadow: 3px 3px 0px rgba(0,0,0,0.5), 0 0 20px rgba(255, 247, 0, 0.8);">Jelajah Ekosistem dan Energi</p>
+     <div style="margin: 30px 0;"><span class="emoji-medium">🧑‍🚀</span> <span class="emoji-medium">🌿</span> <span class="emoji-medium">⚡</span> <span class="emoji-medium">💧</span>
+     </div>
+     <p style="color: #FFFFFF; font-size: 1.3rem; margin: 20px 0; font-weight: 800; text-shadow: 2px 2px 0px rgba(0,0,0,0.4), 0 0 15px rgba(255, 255, 255, 0.7);">Siap menjadi penjelajah alam dan energi?</p><button class="btn-play btn-primary" onclick="goToSlide('slide-rules')" style="background: linear-gradient(135deg, #FF6B6B 0%, #FFD93D 100%); box-shadow: 0 8px 0px rgba(0,0,0,0.3), 0 0 20px rgba(255, 107, 107, 0.6);"> Mulai Petualangan! 🚀 </button>
+    </div>
+   </div><!-- SLIDE 2: PETUNJUK BERMAIN -->
+   <div class="slide" id="slide-rules">
+    <div class="card-content">
+     <h2 style="font-size: 2.5rem; color: #667eea; margin-bottom: 25px;">📜 Petunjuk Bermain</h2>
+     <div style="text-align: left; margin: 20px 0;">
+      <div style="display: flex; align-items: start; gap: 15px; margin-bottom: 20px;"><span style="font-size: 2rem;">🎯</span>
+       <div>
+        <h3 style="color: #667eea; font-size: 1.2rem; margin-bottom: 5px;">Misi Anda:</h3>
+        <p style="font-size: 1rem; color: #333;">Menyelesaikan 3 tantangan seru untuk menjadi Master IPAS!</p>
+       </div>
+      </div>
+      <div style="display: flex; align-items: start; gap: 15px; margin-bottom: 20px;"><span style="font-size: 2rem;">📚</span>
+       <div>
+        <h3 style="color: #667eea; font-size: 1.2rem; margin-bottom: 5px;">Materi Pembelajaran:</h3>
+        <p style="font-size: 1rem; color: #333;">Pelajari konsep penting sebelum bermain setiap tantangan</p>
+       </div>
+      </div>
+      <div style="display: flex; align-items: start; gap: 15px; margin-bottom: 20px;"><span style="font-size: 2rem;">❓</span>
+       <div>
+        <h3 style="color: #667eea; font-size: 1.2rem; margin-bottom: 5px;">Kuis Ekosistem:</h3>
+        <p style="font-size: 1rem; color: #333;">Jawab 5 pertanyaan tentang makhluk hidup dan alam</p>
+       </div>
+      </div>
+      <div style="display: flex; align-items: start; gap: 15px; margin-bottom: 20px;"><span style="font-size: 2rem;">🖼️</span>
+       <div>
+        <h3 style="color: #667eea; font-size: 1.2rem; margin-bottom: 5px;">Tebak Gambar:</h3>
+        <p style="font-size: 1rem; color: #333;">Ketahui apa yang dimaksud dari 5 gambar siklus air</p>
+       </div>
+      </div>
+      <div style="display: flex; align-items: start; gap: 15px; margin-bottom: 20px;"><span style="font-size: 2rem;">⚙️</span>
+       <div>
+        <h3 style="color: #667eea; font-size: 1.2rem; margin-bottom: 5px;">Cocokkan Energi:</h3>
+        <p style="font-size: 1rem; color: #333;">Pasangkan jenis energi dengan contohnya</p>
+       </div>
+      </div>
+     </div>
+     <div class="tips-box">
+      💡 Tip: Setiap jawaban benar akan menambah skormu! Jangan khawatir jika salah, kamu akan belajar banyak.
+     </div>
+     <div class="nav-buttons"><button class="btn-nav btn-secondary" onclick="goToSlide('slide-intro')">← Kembali</button> <button class="btn-nav btn-primary" onclick="goToSlide('slide-player-name')">Lanjut →</button>
+     </div>
+    </div>
+   </div><!-- SLIDE 3: INPUT NAMA PEMAIN -->
+   <div class="slide" id="slide-player-name">
+    <div class="card-content">
+     <h2 style="font-size: 2.5rem; color: #667eea; margin-bottom: 25px;">👤 Siapa Nama Penjelajahmu?</h2><input type="text" id="player-input" placeholder="Masukkan nama Anda..." style="width: 100%; padding: 18px; font-size: 1.2rem; border: 3px solid #667eea; border-radius: 15px; margin: 20px 0; text-align: center; font-weight: 600;">
+     <div class="nav-buttons"><button class="btn-nav btn-secondary" onclick="goToSlide('slide-rules')">← Kembali</button> <button class="btn-nav btn-primary" onclick="startGame()">Mulai Game! 🎮</button>
+     </div>
+    </div>
+   </div><!-- SLIDE 4: PENGENALAN GAME -->
+   <div class="slide" id="slide-game-intro">
+    <div class="card-content">
+     <h2 style="font-size: 2rem; color: #667eea; margin-bottom: 20px;" id="welcome-text">Selamat datang, Penjelajah!</h2>
+     <div class="emoji-large float-animation">
+      🌟
+     </div>
+     <p style="font-size: 1.3rem; color: #333; margin: 20px 0; font-weight: 600;">Anda siap menghadapi 3 tantangan?</p>
+     <div class="score-box">
+      Skor Awalmu: 0 / 150 ⭐
+     </div>
+     <div class="level-indicator">
+      Level 1/3: Kuis Ekosistem
+     </div>
+     <div class="tips-box" style="color: #333; background: rgba(255,255,255,0.5);">
+      Mari kita mulai! Klik tombol di bawah untuk memulai tantangan pertama.
+     </div><button class="btn-play btn-primary" onclick="goToSlide('slide-materi-intro')" style="margin-top: 20px;"> Mulai Tantangan 1! 🚀 </button>
+    </div>
+   </div><!-- SLIDE 4A: MATERI PENGANTAR - APA ITU EKOSISTEM? -->
+   <div class="slide" id="slide-materi-intro">
+    <div class="card-content">
+     <h2 style="font-size: 2rem; color: #667eea; margin-bottom: 20px;">🌍 Materi Pengantar: Ekosistem &amp; Energi</h2>
+     <div style="text-align: left; background: rgba(102, 126, 234, 0.05); padding: 25px; border-radius: 20px; margin: 20px 0; border-left: 5px solid #667eea;">
+      <h3 style="color: #667eea; font-size: 1.3rem; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;"><span style="font-size: 2rem;">🌿</span> Apa itu Ekosistem?</h3>
+      <p style="color: #333; font-size: 1rem; line-height: 1.8; margin-bottom: 15px;"><strong>Ekosistem adalah:</strong> Semua makhluk hidup (tumbuhan, hewan, manusia) dan benda tak hidup (air, udara, tanah, matahari) yang saling berinteraksi dan mempengaruhi satu sama lain di suatu tempat.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 15px 0;">
+       <div style="background: white; padding: 15px; border-radius: 15px; border-left: 4px solid #43e97b;">
+        <p style="font-weight: bold; color: #43e97b; margin-bottom: 8px;">🧬 Komponen Biotik (Hidup):</p>
+        <p style="font-size: 0.95rem; color: #333;">Tumbuhan, hewan, manusia, bakteri, jamur</p>
+       </div>
+       <div style="background: white; padding: 15px; border-radius: 15px; border-left: 4px solid #4facfe;">
+        <p style="font-weight: bold; color: #4facfe; margin-bottom: 8px;">🌊 Komponen Abiotik (Tak Hidup):</p>
+        <p style="font-size: 0.95rem; color: #333;">Air, udara, tanah, matahari, cahaya, suhu</p>
+       </div>
+      </div>
+     </div>
+     <div style="text-align: left; background: rgba(240, 147, 251, 0.05); padding: 25px; border-radius: 20px; margin: 20px 0; border-left: 5px solid #f093fb;">
+      <h3 style="color: #f093fb; font-size: 1.3rem; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;"><span style="font-size: 2rem;">⚡</span> Pengenalan Energi Sederhana</h3>
+      <p style="color: #333; font-size: 1rem; line-height: 1.8; margin-bottom: 15px;"><strong>Energi adalah:</strong> Kemampuan untuk melakukan suatu kerja atau perubahan. Energi tidak bisa diciptakan atau dihancurkan, hanya bisa berubah bentuk!</p>
+      <p style="color: #333; font-size: 1rem; margin: 10px 0;">✨ <strong>Contoh energi dalam kehidupan sehari-hari:</strong></p>
+      <p style="color: #666; font-size: 0.95rem; line-height: 1.6;">☀️ Energi matahari (panas &amp; cahaya) • 💧 Energi air (bendungan) • 💨 Energi angin (kincir) • 🔥 Energi panas (api) • ⚡ Energi listrik (lampu)</p>
+     </div>
+     <div class="tips-box" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; border: none;">
+      🎯 Konsep ini akan membantu kamu dalam setiap tantangan! Mari kita mulai!
+     </div>
+     <div class="nav-buttons"><button class="btn-nav btn-secondary" onclick="goToSlide('slide-game-intro')">← Kembali</button> <button class="btn-nav btn-primary" onclick="goToSlide('slide-materi-ekosistem')">Lanjut ke Materi Ekosistem →</button>
+     </div>
+    </div>
+   </div><!-- SLIDE 4B: MATERI DETAIL - EKOSISTEM -->
+   <div class="slide" id="slide-materi-ekosistem">
+    <div class="card-content">
+     <h2 style="font-size: 2rem; color: #667eea; margin-bottom: 20px;">🌱 Komponen &amp; Peran dalam Ekosistem</h2>
+     <div style="background: white; padding: 20px; border-radius: 15px; margin: 15px 0; border: 2px solid #667eea;">
+      <div style="display: flex; align-items: start; gap: 15px; margin-bottom: 20px;">
+       <span style="font-size: 2.5rem;">🌿</span>
+       <div>
+        <h4 style="color: #667eea; font-size: 1.1rem; margin-bottom: 8px;">Produsen (Tumbuhan)</h4>
+        <p style="color: #333; font-size: 0.95rem;">Membuat makanan sendiri dari cahaya matahari melalui proses fotosintesis. Mereka adalah sumber energi utama!</p>
+       </div>
+      </div>
+     </div>
+     <div style="background: white; padding: 20px; border-radius: 15px; margin: 15px 0; border: 2px solid #f5576c;">
+      <div style="display: flex; align-items: start; gap: 15px; margin-bottom: 20px;">
+       <span style="font-size: 2.5rem;">🐰</span>
+       <div>
+        <h4 style="color: #f5576c; font-size: 1.1rem; margin-bottom: 8px;">Konsumen (Hewan)</h4>
+        <p style="color: #333; font-size: 0.95rem;">Tidak bisa membuat makanannya sendiri. Herbivora makan tumbuhan, karnivora makan hewan, omnivora makan keduanya!</p>
+       </div>
+      </div>
+     </div>
+     <div style="background: white; padding: 20px; border-radius: 15px; margin: 15px 0; border: 2px solid #43e97b;">
+      <div style="display: flex; align-items: start; gap: 15px; margin-bottom: 20px;">
+       <span style="font-size: 2.5rem;">🦠</span>
+       <div>
+        <h4 style="color: #43e97b; font-size: 1.1rem; margin-bottom: 8px;">Dekomposer (Bakteri &amp; Jamur)</h4>
+        <p style="color: #333; font-size: 0.95rem;">Menguraikan sisa makhluk hidup dan mengembalikannya ke tanah. Mereka adalah "pembersih alami" ekosistem!</p>
+       </div>
+      </div>
+     </div>
+     <div style="background: rgba(255,255,255,0.5); padding: 18px; border-radius: 15px; margin: 20px 0; border: 2px dashed #667eea;">
+      <p style="color: #333; font-size: 1rem; font-weight: 600; margin-bottom: 10px;">⛓️ Rantai Makanan:</p>
+      <p style="color: #666; font-size: 0.95rem; text-align: center; letter-spacing: 1px;"><strong>Rumput → Kelinci → Elang → Dekomposer</strong></p>
+      <p style="color: #999; font-size: 0.9rem; margin-top: 10px;">Energi mengalir dari tumbuhan ke herbivora, kemudian ke karnivora, dan akhirnya ke dekomposer!</p>
+     </div>
+     <div class="nav-buttons"><button class="btn-nav btn-secondary" onclick="goToSlide('slide-materi-intro')">← Kembali</button> <button class="btn-nav btn-primary" onclick="goToSlide('quiz-q1')">Siap! Mulai Kuis Ekosistem →</button>
+     </div>
+    </div>
+   </div>
+   <div class="slide" id="quiz-q1">
+    <div class="card-content">
+     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"><span style="font-size: 1rem; font-weight: bold; color: #667eea;">Soal 1/5</span>
+      <div class="progress-bar">
+       <div class="progress-fill" style="width: 20%;"></div>
+      </div>
+     </div>
+     <h3 class="question-title">🌿 Apa yang dimaksud dengan Ekosistem?</h3>
+     <div class="options-grid"><button class="option-btn" onclick="checkAnswer('quiz-q1', 'a')"> <span style="font-size: 1.5rem;">🔄</span> <span>Semua makhluk hidup dan benda tak hidup yang saling berinteraksi</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q1', 'b')"> <span style="font-size: 1.5rem;">🌳</span> <span>Hanya tumbuhan saja</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q1', 'c')"> <span style="font-size: 1.5rem;">🐦</span> <span>Hanya hewan saja</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q1', 'd')"> <span style="font-size: 1.5rem;">🏢</span> <span>Hanya benda buatan manusia</span> </button>
+     </div>
+    </div>
+   </div>
+   <div class="slide" id="quiz-q1-feedback">
+    <div class="card-content">
+     <p class="feedback-message feedback-correct" id="feedback-text">✨ Benar! Selamat! ✨</p>
+     <div class="emoji-large bounce-animation" id="feedback-emoji">
+      🎉
+     </div>
+     <div class="explanation" id="explanation-text"><strong>Penjelasan:</strong> Ekosistem adalah gabungan semua makhluk hidup (tumbuhan, hewan, manusia) dan benda tak hidup (air, udara, tanah) yang saling berhubungan dan mempengaruhi satu sama lain.
+     </div><button class="btn-play btn-primary" onclick="goToSlide('quiz-q2')" style="margin-top: 20px;"> Lanjut ke Soal 2 → </button>
+    </div>
+   </div>
+   <div class="slide" id="quiz-q2">
+    <div class="card-content">
+     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"><span style="font-size: 1rem; font-weight: bold; color: #667eea;">Soal 2/5</span>
+      <div class="progress-bar">
+       <div class="progress-fill" style="width: 40%;"></div>
+      </div>
+     </div>
+     <h3 class="question-title">🦁 Apa peran predator dalam ekosistem?</h3>
+     <div class="options-grid"><button class="option-btn" onclick="checkAnswer('quiz-q2', 'a')"> <span style="font-size: 1.5rem;">🍖</span> <span>Memangsa hewan lain untuk makanan</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q2', 'b')"> <span style="font-size: 1.5rem;">🌻</span> <span>Membuat makanan sendiri</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q2', 'c')"> <span style="font-size: 1.5rem;">🚯</span> <span>Merusak lingkungan</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q2', 'd')"> <span style="font-size: 1.5rem;">💤</span> <span>Tidur sepanjang hari</span> </button>
+     </div>
+    </div>
+   </div>
+   <div class="slide" id="quiz-q2-feedback">
+    <div class="card-content">
+     <p class="feedback-message feedback-correct" id="feedback-text">✨ Benar! Selamat! ✨</p>
+     <div class="emoji-large bounce-animation" id="feedback-emoji">
+      🎉
+     </div>
+     <div class="explanation" id="explanation-text"><strong>Penjelasan:</strong> Predator adalah hewan pemangsa yang memiliki peran penting untuk menjaga keseimbangan populasi hewan di ekosistem. Mereka membantu ekosistem tetap sehat!
+     </div><button class="btn-play btn-primary" onclick="goToSlide('quiz-q3')" style="margin-top: 20px;"> Lanjut ke Soal 3 → </button>
+    </div>
+   </div>
+   <div class="slide" id="quiz-q3">
+    <div class="card-content">
+     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"><span style="font-size: 1rem; font-weight: bold; color: #667eea;">Soal 3/5</span>
+      <div class="progress-bar">
+       <div class="progress-fill" style="width: 60%;"></div>
+      </div>
+     </div>
+     <h3 class="question-title">🌱 Apa tugas utama tumbuhan dalam ekosistem?</h3>
+     <div class="options-grid"><button class="option-btn" onclick="checkAnswer('quiz-q3', 'a')"> <span style="font-size: 1.5rem;">☀️</span> <span>Mengubah cahaya matahari menjadi makanan (fotosintesis)</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q3', 'b')"> <span style="font-size: 1.5rem;">🎯</span> <span>Mengatur cuaca</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q3', 'c')"> <span style="font-size: 1.5rem;">🚗</span> <span>Menggerakkan kendaraan</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q3', 'd')"> <span style="font-size: 1.5rem;">📱</span> <span>Membuat teknologi</span> </button>
+     </div>
+    </div>
+   </div>
+   <div class="slide" id="quiz-q3-feedback">
+    <div class="card-content">
+     <p class="feedback-message feedback-correct" id="feedback-text">✨ Benar! Selamat! ✨</p>
+     <div class="emoji-large bounce-animation" id="feedback-emoji">
+      🎉
+     </div>
+     <div class="explanation" id="explanation-text"><strong>Penjelasan:</strong> Tumbuhan adalah produsen yang menghasilkan makanan melalui fotosintesis. Mereka mengubah energi matahari, air, dan karbon dioksida menjadi gula yang menjadi sumber energi untuk semua makhluk hidup!
+     </div><button class="btn-play btn-primary" onclick="goToSlide('quiz-q4')" style="margin-top: 20px;"> Lanjut ke Soal 4 → </button>
+    </div>
+   </div>
+   <div class="slide" id="quiz-q4">
+    <div class="card-content">
+     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"><span style="font-size: 1rem; font-weight: bold; color: #667eea;">Soal 4/5</span>
+      <div class="progress-bar">
+       <div class="progress-fill" style="width: 80%;"></div>
+      </div>
+     </div>
+     <h3 class="question-title">🔗 Urutan siapa yang makan siapa disebut apa?</h3>
+     <div class="options-grid"><button class="option-btn" onclick="checkAnswer('quiz-q4', 'a')"> <span style="font-size: 1.5rem;">⛓️</span> <span>Rantai makanan</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q4', 'b')"> <span style="font-size: 1.5rem;">🎵</span> <span>Rantai lagu</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q4', 'c')"> <span style="font-size: 1.5rem;">⛓️‍♂️</span> <span>Rantai besi</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q4', 'd')"> <span style="font-size: 1.5rem;">🎪</span> <span>Rantai taman hiburan</span> </button>
+     </div>
+    </div>
+   </div>
+   <div class="slide" id="quiz-q4-feedback">
+    <div class="card-content">
+     <p class="feedback-message feedback-correct" id="feedback-text">✨ Benar! Selamat! ✨</p>
+     <div class="emoji-large bounce-animation" id="feedback-emoji">
+      🎉
+     </div>
+     <div class="explanation" id="explanation-text"><strong>Penjelasan:</strong> Rantai makanan menunjukkan urutan pemangsaan dalam ekosistem. Contoh: Rumput → Kelinci → Elang. Energi mengalir dari tumbuhan ke herbivora lalu ke karnivora!
+     </div><button class="btn-play btn-primary" onclick="goToSlide('quiz-q5')" style="margin-top: 20px;"> Lanjut ke Soal 5 (Terakhir!) → </button>
+    </div>
+   </div>
+   <div class="slide" id="quiz-q5">
+    <div class="card-content">
+     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"><span style="font-size: 1rem; font-weight: bold; color: #667eea;">Soal 5/5</span>
+      <div class="progress-bar">
+       <div class="progress-fill" style="width: 100%;"></div>
+      </div>
+     </div>
+     <h3 class="question-title">♻️ Apa nama makhluk yang menguraikan sisa-sisa?</h3>
+     <div class="options-grid"><button class="option-btn" onclick="checkAnswer('quiz-q5', 'a')"> <span style="font-size: 1.5rem;">🦠</span> <span>Dekomposer (contoh: bakteri, jamur)</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q5', 'b')"> <span style="font-size: 1.5rem;">🐛</span> <span>Herbivora</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q5', 'c')"> <span style="font-size: 1.5rem;">🦊</span> <span>Karnivora</span> </button> <button class="option-btn" onclick="checkAnswer('quiz-q5', 'd')"> <span style="font-size: 1.5rem;">👤</span> <span>Omnivora</span> </button>
+     </div>
+    </div>
+   </div>
+   <div class="slide" id="quiz-q5-feedback">
+    <div class="card-content">
+     <p class="feedback-message feedback-correct" id="feedback-text">✨ Benar! Selamat! ✨</p>
+     <div class="emoji-large bounce-animation" id="feedback-emoji">
+      🎉
+     </div>
+     <div class="explanation" id="explanation-text"><strong>Penjelasan:</strong> Dekomposer seperti bakteri dan jamur memiliki peran sangat penting! Mereka menguraikan sisa makhluk hidup dan mengembalikannya ke tanah sebagai nutrisi untuk tumbuhan. Mereka seperti "pembersih alami" ekosistem!
+     </div><button class="btn-play btn-primary" onclick="goToSlide('slide-quiz-complete')" style="margin-top: 20px;"> Selesai Tantangan 1! ✨ </button>
+    </div>
+   </div><!-- QUIZ COMPLETION SCREEN -->
+   <div class="slide" id="slide-quiz-complete">
+    <div class="card-content">
+     <h2 style="font-size: 2rem; color: #43e97b; margin-bottom: 20px;">🏆 Tantangan 1 Selesai!</h2>
+     <div class="emoji-large float-animation">
+      🎊
+     </div>
+     <div class="score-box" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); font-size: 1.5rem; padding: 25px 40px;">
+      Skor Kuis: 50 / 50 ⭐
+     </div>
+     <div class="level-indicator">
+      Level 2/3: Tebak Gambar - Siklus Air
+     </div>
+     <p style="font-size: 1.2rem; color: #333; margin: 20px 0; font-weight: 600;">Kamu luar biasa! Sekarang saatnya tantangan 2! 🚀</p><button class="btn-play btn-primary" onclick="goToSlide('image-q1')" style="margin-top: 20px;"> Mulai Tantangan 2! 🖼️ </button>
+    </div>
+   </div><!-- IMAGE GUESSING QUESTIONS (5 soal) -->
+   <div class="slide" id="slide-materi-siklus">
+    <div class="card-content">
+     <h2 style="font-size: 2rem; color: #667eea; margin-bottom: 20px;">💧 Materi: Siklus Air Bumi</h2>
+     <div style="text-align: center; background: linear-gradient(135deg, rgba(79, 172, 254, 0.1) 0%, rgba(0, 242, 254, 0.1) 100%); padding: 25px; border-radius: 20px; margin: 20px 0; border: 2px solid #4facfe;">
+      <p style="font-size: 1rem; color: #333; line-height: 1.8; margin-bottom: 15px;">Air di Bumi terus bergerak dalam siklus yang disebut <strong>Siklus Hidrologi</strong>. Siklus ini sangat penting untuk kehidupan semua makhluk hidup!</p>
+      <p style="font-size: 2rem; margin: 15px 0;">☀️ → 💨 → ☁️ → 🌧️ → 🌊 → ☀️</p>
+     </div>
+     <div style="background: white; padding: 18px; border-radius: 15px; margin: 15px 0; border-left: 5px solid #667eea;">
+      <h4 style="color: #667eea; font-size: 1.1rem; margin-bottom: 8px;">1️⃣ Penguapan (Evaporation)</h4>
+      <p style="color: #333; font-size: 0.95rem;">Air di laut, danau, dan sungai dipanaskan matahari dan berubah menjadi uap air yang naik ke udara.</p>
+     </div>
+     <div style="background: white; padding: 18px; border-radius: 15px; margin: 15px 0; border-left: 5px solid #43e97b;">
+      <h4 style="color: #43e97b; font-size: 1.1rem; margin-bottom: 8px;">2️⃣ Kondensasi (Condensation)</h4>
+      <p style="color: #333; font-size: 0.95rem;">Uap air naik tinggi ke udara, mendingin, dan berubah menjadi tetes air kecil yang membentuk awan putih.</p>
+     </div>
+     <div style="background: white; padding: 18px; border-radius: 15px; margin: 15px 0; border-left: 5px solid #f5576c;">
+      <h4 style="color: #f5576c; font-size: 1.1rem; margin-bottom: 8px;">3️⃣ Presipitasi (Precipitation)</h4>
+      <p style="color: #333; font-size: 0.95rem;">Tetes air di awan berkumpul dan menjadi berat, kemudian jatuh kembali ke Bumi sebagai hujan, salju, atau hujan es.</p>
+     </div>
+     <div style="background: white; padding: 18px; border-radius: 15px; margin: 15px 0; border-left: 5px solid #764ba2;">
+      <h4 style="color: #764ba2; font-size: 1.1rem; margin-bottom: 8px;">4️⃣ Aliran &amp; Infiltrasi</h4>
+      <p style="color: #333; font-size: 0.95rem;">Air hujan mengalir di permukaan tanah menuju sungai dan laut (aliran permukaan), atau meresap ke dalam tanah (infiltrasi). Kemudian siklus dimulai lagi!</p>
+     </div>
+     <div class="tips-box" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; border: none;">
+      🔄 Siklus ini terus berputar! Tidak ada air yang hilang, hanya berubah bentuk dan tempat.
+     </div>
+     <div class="nav-buttons"><button class="btn-nav btn-secondary" onclick="goToSlide('slide-image-complete')">← Kembali</button> <button class="btn-nav btn-primary" onclick="goToSlide('image-q1')">Siap! Mulai Tebak Gambar →</button>
+     </div>
+    </div>
+   </div>
+   <div class="slide" id="image-q1">
+    <div class="card-content">
+     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"><span style="font-size: 1rem; font-weight: bold; color: #667eea;">Gambar 1/5</span>
+      <div class="progress-bar">
+       <div class="progress-fill" style="width: 20%;"></div>
+      </div>
+     </div>
+     <h3 class="question-title">💧 Tahap apa ini dalam Siklus Air?</h3>
+     <div class="image-guess-box">
+      ☀️💧↑️
+     </div>
+     <p style="text-align: center; color: #666; margin: 15px 0; font-size: 1rem;">Air terangkat ke langit karena panas matahari</p>
+     <div class="options-grid"><button class="option-btn" onclick="checkAnswer('image-q1', 'a')"> <span style="font-size: 1.5rem;">🌊</span> <span>Penguapan</span> </button> <button class="option-btn" onclick="checkAnswer('image-q1', 'b')"> <span style="font-size: 1.5rem;">☁️</span> <span>Kondensasi</span> </button> <button class="option-btn" onclick="checkAnswer('image-q1', 'c')"> <span style="font-size: 1.5rem;">🌧️</span> <span>Presipitasi</span> </button> <button class="option-btn" onclick="checkAnswer('image-q1', 'd')"> <span style="font-size: 1.5rem;">⛰️</span> <span>Infiltrasi</span> </button>
+     </div>
+    </div>
+   </div>
+   <div class="slide" id="image-q1-feedback">
+    <div class="card-content">
+     <p class="feedback-message feedback-correct" id="feedback-text">✨ Benar! Selamat! ✨</p>
+     <div class="emoji-large bounce-animation" id="feedback-emoji">
+      🎉
+     </div>
+     <div class="explanation" id="explanation-text"><strong>Penjelasan:</strong> Penguapan adalah proses ketika air berubah menjadi uap air karena panas dari matahari. Uap air ini naik ke udara dan membentuk awan!
+     </div><button class="btn-play btn-primary" onclick="goToSlide('image-q2')" style="margin-top: 20px;"> Lanjut ke Gambar 2 → </button>
+    </div>
+   </div>
+   <div class="slide" id="image-q2">
+    <div class="card-content">
+     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"><span style="font-size: 1rem; font-weight: bold; color: #667eea;">Gambar 2/5</span>
+      <div class="progress-bar">
+       <div class="progress-fill" style="width: 40%;"></div>
+      </div>
+     </div>
+     <h3 class="question-title">☁️ Tahap apa ini dalam Siklus Air?</h3>
+     <div class="image-guess-box">
+      💨☁️
+     </div>
+     <p style="text-align: center; color: #666; margin: 15px 0; font-size: 1rem;">Uap air berkumpul dan membentuk awan</p>
+     <div class="options-grid"><button class="option-btn" onclick="checkAnswer('image-q2', 'a')"> <span style="font-size: 1.5rem;">🌊</span> <span>Penguapan</span> </button> <button class="option-btn" onclick="checkAnswer('image-q2', 'b')"> <span style="font-size: 1.5rem;">☁️</span> <span>Kondensasi</span> </button> <button class="option-btn" onclick="checkAnswer('image-q2', 'c')"> <span style="font-size: 1.5rem;">🌧️</span> <span>Presipitasi</span> </button> <button class="option-btn" onclick="checkAnswer('image-q2', 'd')"> <span style="font-size: 1.5rem;">🌊</span> <span>Transpirasi</span> </button>
+     </div>
+    </div>
+   </div>
+   <div class="slide" id="image-q2-feedback">
+    <div class="card-content">
+     <p class="feedback-message feedback-correct" id="feedback-text">✨ Benar! Selamat! ✨</p>
+     <div class="emoji-large bounce-animation" id="feedback-emoji">
+      🎉
+     </div>
+     <div class="explanation" id="explanation-text"><strong>Penjelasan:</strong> Kondensasi adalah proses ketika uap air mendingin dan berubah menjadi tetes air kecil. Tetes-tetes ini berkumpul membentuk awan putih di langit!
+     </div><button class="btn-play btn-primary" onclick="goToSlide('image-q3')" style="margin-top: 20px;"> Lanjut ke Gambar 3 → </button>
+    </div>
+   </div>
+   <div class="slide" id="image-q3">
+    <div class="card-content">
+     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"><span style="font-size: 1rem; font-weight: bold; color: #667eea;">Gambar 3/5</span>
+      <div class="progress-bar">
+       <div class="progress-fill" style="width: 60%;"></div>
+      </div>
+     </div>
+     <h3 class="question-title">🌧️ Tahap apa ini dalam Siklus Air?</h3>
+     <div class="image-guess-box">
+      ☁️🌧️⬇️
+     </div>
+     <p style="text-align: center; color: #666; margin: 15px 0; font-size: 1rem;">Awan turun sebagai hujan</p>
+     <div class="options-grid"><button class="option-btn" onclick="checkAnswer('image-q3', 'a')"> <span style="font-size: 1.5rem;">🌊</span> <span>Penguapan</span> </button> <button class="option-btn" onclick="checkAnswer('image-q3', 'b')"> <span style="font-size: 1.5rem;">☁️</span> <span>Kondensasi</span> </button> <button class="option-btn" onclick="checkAnswer('image-q3', 'c')"> <span style="font-size: 1.5rem;">🌧️</span> <span>Presipitasi</span> </button> <button class="option-btn" onclick="checkAnswer('image-q3', 'd')"> <span style="font-size: 1.5rem;">⛰️</span> <span>Infiltrasi</span> </button>
+     </div>
+    </div>
+   </div>
+   <div class="slide" id="image-q3-feedback">
+    <div class="card-content">
+     <p class="feedback-message feedback-correct" id="feedback-text">✨ Benar! Selamat! ✨</p>
+     <div class="emoji-large bounce-animation" id="feedback-emoji">
+      🎉
+     </div>
+     <div class="explanation" id="explanation-text"><strong>Penjelasan:</strong> Presipitasi adalah jatuhnya air dari awan dalam bentuk hujan, salju, atau hujan es. Air yang sudah terkumpul di awan menjadi berat dan jatuh kembali ke bumi!
+     </div><button class="btn-play btn-primary" onclick="goToSlide('image-q4')" style="margin-top: 20px;"> Lanjut ke Gambar 4 → </button>
+    </div>
+   </div>
+   <div class="slide" id="image-q4">
+    <div class="card-content">
+     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"><span style="font-size: 1rem; font-weight: bold; color: #667eea;">Gambar 4/5</span>
+      <div class="progress-bar">
+       <div class="progress-fill" style="width: 80%;"></div>
+      </div>
+     </div>
+     <h3 class="question-title">🌊 Tahap apa ini dalam Siklus Air?</h3>
+     <div class="image-guess-box">
+      💧⬇️🌊
+     </div>
+     <p style="text-align: center; color: #666; margin: 15px 0; font-size: 1rem;">Air hujan mengalir ke sungai dan laut</p>
+     <div class="options-grid"><button class="option-btn" onclick="checkAnswer('image-q4', 'a')"> <span style="font-size: 1.5rem;">🌊</span> <span>Aliran Permukaan</span> </button> <button class="option-btn" onclick="checkAnswer('image-q4', 'b')"> <span style="font-size: 1.5rem;">☁️</span> <span>Kondensasi</span> </button> <button class="option-btn" onclick="checkAnswer('image-q4', 'c')"> <span style="font-size: 1.5rem;">🌧️</span> <span>Presipitasi</span> </button> <button class="option-btn" onclick="checkAnswer('image-q4', 'd')"> <span style="font-size: 1.5rem;">☀️</span> <span>Penguapan</span> </button>
+     </div>
+    </div>
+   </div>
+   <div class="slide" id="image-q4-feedback">
+    <div class="card-content">
+     <p class="feedback-message feedback-correct" id="feedback-text">✨ Benar! Selamat! ✨</p>
+     <div class="emoji-large bounce-animation" id="feedback-emoji">
+      🎉
+     </div>
+     <div class="explanation" id="explanation-text"><strong>Penjelasan:</strong> Aliran permukaan adalah ketika air hujan mengalir di permukaan tanah menuju sungai, danau, dan laut. Ini adalah perjalanan air kembali ke laut!
+     </div><button class="btn-play btn-primary" onclick="goToSlide('image-q5')" style="margin-top: 20px;"> Lanjut ke Gambar 5 (Terakhir!) → </button>
+    </div>
+   </div>
+   <div class="slide" id="image-q5">
+    <div class="card-content">
+     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"><span style="font-size: 1rem; font-weight: bold; color: #667eea;">Gambar 5/5</span>
+      <div class="progress-bar">
+       <div class="progress-fill" style="width: 100%;"></div>
+      </div>
+     </div>
+     <h3 class="question-title">♻️ Siklus air dimulai lagi dari...</h3>
+     <div class="image-guess-box">
+      🌊→☀️
+     </div>
+     <p style="text-align: center; color: #666; margin: 15px 0; font-size: 1rem;">Air di laut menguap karena panas matahari</p>
+     <div class="options-grid"><button class="option-btn" onclick="checkAnswer('image-q5', 'a')"> <span style="font-size: 1.5rem;">🌊</span> <span>Penguapan dari laut</span> </button> <button class="option-btn" onclick="checkAnswer('image-q5', 'b')"> <span style="font-size: 1.5rem;">☁️</span> <span>Pembentukan awan</span> </button> <button class="option-btn" onclick="checkAnswer('image-q5', 'c')"> <span style="font-size: 1.5rem;">🌧️</span> <span>Hujan lebat</span> </button> <button class="option-btn" onclick="checkAnswer('image-q5', 'd')"> <span style="font-size: 1.5rem;">⛰️</span> <span>Air masuk tanah</span> </button>
+     </div>
+    </div>
+   </div>
+   <div class="slide" id="image-q5-feedback">
+    <div class="card-content">
+     <p class="feedback-message feedback-correct" id="feedback-text">✨ Benar! Selamat! ✨</p>
+     <div class="emoji-large bounce-animation" id="feedback-emoji">
+      🎉
+     </div>
+     <div class="explanation" id="explanation-text"><strong>Penjelasan:</strong> Siklus air terus berputar! Air di laut menguap karena panas matahari, naik ke langit, membentuk awan, turun sebagai hujan, dan kembali lagi ke laut. Siklus ini terus berlangsung! 🔄
+     </div><button class="btn-play btn-primary" onclick="goToSlide('slide-image-complete')" style="margin-top: 20px;"> Selesai Tantangan 2! ✨ </button>
+    </div>
+   </div><!-- IMAGE COMPLETION SCREEN -->
+   <div class="slide" id="slide-image-complete">
+    <div class="card-content">
+     <h2 style="font-size: 2rem; color: #43e97b; margin-bottom: 20px;">🏆 Tantangan 2 Selesai!</h2>
+     <div class="emoji-large float-animation">
+      🎊
+     </div>
+     <div class="score-box" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); font-size: 1.5rem; padding: 25px 40px;">
+      Total Skor Sekarang: 100 / 150 ⭐
+     </div>
+     <div class="level-indicator">
+      Level 3/3: Cocokkan Jenis Energi
+     </div>
+     <p style="font-size: 1.2rem; color: #333; margin: 20px 0; font-weight: 600;">Dua tantangan sudah diselesaikan! Tinggal satu lagi! 🚀</p><button class="btn-play btn-primary" onclick="goToSlide('slide-materi-energi')" style="margin-top: 20px;"> Mulai Tantangan 3! ⚡ </button>
+    </div>
+   </div><!-- MATCHING GAME INTRO -->
+   <div class="slide" id="slide-materi-energi">
+    <div class="card-content">
+     <h2 style="font-size: 2rem; color: #667eea; margin-bottom: 20px;">⚡ Materi: Jenis-Jenis Energi</h2>
+     <div style="background: white; padding: 20px; border-radius: 15px; margin: 15px 0; border-left: 5px solid #f5d547;">
+      <h4 style="color: #f5d547; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; margin-bottom: 8px;"><span style="font-size: 1.8rem;">☀️</span> Energi Matahari (Solar Energy)</h4>
+      <p style="color: #333; font-size: 0.95rem;">Energi yang berasal dari cahaya dan panas matahari. Digunakan dalam panel surya untuk menghasilkan listrik dan memanaskan air.</p>
+     </div>
+     <div style="background: white; padding: 20px; border-radius: 15px; margin: 15px 0; border-left: 5px solid #4facfe;">
+      <h4 style="color: #4facfe; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; margin-bottom: 8px;"><span style="font-size: 1.8rem;">💧</span> Energi Air (Hydroelectric Energy)</h4>
+      <p style="color: #333; font-size: 0.95rem;">Energi dari aliran air yang dapat memutar turbin untuk menghasilkan listrik. Bendungan dan PLTA (Pembangkit Listrik Tenaga Air) menggunakan energi ini.</p>
+     </div>
+     <div style="background: white; padding: 20px; border-radius: 15px; margin: 15px 0; border-left: 5px solid #43e97b;">
+      <h4 style="color: #43e97b; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; margin-bottom: 8px;"><span style="font-size: 1.8rem;">💨</span> Energi Angin (Wind Energy)</h4>
+      <p style="color: #333; font-size: 0.95rem;">Energi dari angin yang menggerakkan kincir angin atau turbin untuk menghasilkan listrik. Tidak mencemari lingkungan!</p>
+     </div>
+     <div style="background: white; padding: 20px; border-radius: 15px; margin: 15px 0; border-left: 5px solid #f5576c;">
+      <h4 style="color: #f5576c; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; margin-bottom: 8px;"><span style="font-size: 1.8rem;">🔥</span> Energi Panas (Thermal Energy)</h4>
+      <p style="color: #333; font-size: 0.95rem;">Energi yang dihasilkan dari panas, seperti api, geothermal, atau pembakaran bahan bakar. Digunakan untuk memasak dan memanaskan.</p>
+     </div>
+     <div style="background: white; padding: 20px; border-radius: 15px; margin: 15px 0; border-left: 5px solid #667eea;">
+      <h4 style="color: #667eea; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; margin-bottom: 8px;"><span style="font-size: 1.8rem;">⚡</span> Energi Listrik (Electrical Energy)</h4>
+      <p style="color: #333; font-size: 0.95rem;">Energi yang dapat mengalir melalui kabel dan digunakan untuk menyalakan lampu, menjalankan mesin, dan mengisi daya gadget. Dihasilkan dari sumber lain!</p>
+     </div>
+     <div style="background: rgba(67, 233, 123, 0.1); padding: 15px; border-radius: 15px; margin: 20px 0; border: 2px solid #43e97b;">
+      <p style="color: #333; font-size: 0.95rem; margin: 5px 0;"><strong>💡 Energi Terbarukan:</strong> Energi matahari, air, dan angin adalah energi terbarukan yang tidak akan habis!</p>
+      <p style="color: #333; font-size: 0.95rem; margin: 5px 0;"><strong>⚠️ Energi Tak Terbarukan:</strong> Batu bara dan minyak bumi dapat habis jika digunakan terus-menerus.</p>
+     </div>
+     <div class="nav-buttons"><button class="btn-nav btn-secondary" onclick="goToSlide('slide-image-complete')">← Kembali</button> <button class="btn-nav btn-primary" onclick="goToSlide('matching-intro')">Siap! Mulai Mencocokkan →</button>
+     </div>
+    </div>
+   </div><!-- MATCHING GAME INTRO -->
+   <div class="slide" id="matching-intro">
+    <div class="card-content">
+     <h2 style="font-size: 2rem; color: #667eea; margin-bottom: 20px;">⚡ Tantangan Ketiga: Cocokkan Energi!</h2>
+     <p style="font-size: 1.2rem; color: #333; margin: 20px 0;">Hubungkan jenis energi dengan contohnya yang tepat!</p>
+     <div class="tips-box" style="color: #333; background: rgba(255,255,255,0.5);">
+      💡 Caranya: Pilih satu item dari sebelah kiri, kemudian pilih pasangannya dari sebelah kanan. Setiap energi mempunyai contoh yang berbeda!
+     </div><button class="btn-play btn-primary" onclick="initMatching()" style="margin-top: 20px;"> Mulai Mencocokkan! 🎯 </button>
+    </div>
+   </div><!-- MATCHING GAME -->
+   <div class="slide" id="matching-game">
+    <div class="card-content">
+     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"><span style="font-size: 1rem; font-weight: bold; color: #667eea;">Cocokkan: <span id="matched-count">0</span>/5</span>
+      <div class="progress-bar">
+       <div class="progress-fill" id="matching-progress" style="width: 0%;"></div>
+      </div>
+     </div>
+     <h3 class="question-title">⚡ Cocokkan Jenis Energi!</h3>
+     <div class="matching-pair">
+      <div class="match-column">
+       <div class="match-item" data-type="energy" data-id="1" onclick="selectMatchItem(this)">
+        ☀️ Energi Matahari
+       </div>
+       <div class="match-item" data-type="energy" data-id="2" onclick="selectMatchItem(this)">
+        💧 Energi Air
+       </div>
+       <div class="match-item" data-type="energy" data-id="3" onclick="selectMatchItem(this)">
+        💨 Energi Angin
+       </div>
+       <div class="match-item" data-type="energy" data-id="4" onclick="selectMatchItem(this)">
+        🔥 Energi Panas
+       </div>
+       <div class="match-item" data-type="energy" data-id="5" onclick="selectMatchItem(this)">
+        ⚡ Energi Listrik
+       </div>
+      </div>
+      <div class="match-column">
+       <div class="match-item" data-type="example" data-id="1" onclick="selectMatchItem(this)">
+        💡 Panel surya &amp; Lampu
+       </div>
+       <div class="match-item" data-type="example" data-id="2" onclick="selectMatchItem(this)">
+        🏭 Pabrik &amp; Mesin
+       </div>
+       <div class="match-item" data-type="example" data-id="3" onclick="selectMatchItem(this)">
+        🌊 Bendungan &amp; PLTA
+       </div>
+       <div class="match-item" data-type="example" data-id="4" onclick="selectMatchItem(this)">
+        💨 Kincir &amp; Turbin
+       </div>
+       <div class="match-item" data-type="example" data-id="5" onclick="selectMatchItem(this)">
+        🔌 Stopkontak &amp; Charger
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- MATCHING COMPLETION -->
+   <div class="slide" id="slide-matching-complete">
+    <div class="card-content">
+     <h2 style="font-size: 2rem; color: #43e97b; margin-bottom: 20px;">🏆 Tantangan 3 Selesai!</h2>
+     <div class="emoji-large float-animation">
+      🎊
+     </div>
+     <div class="score-box" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); font-size: 1.5rem; padding: 25px 40px;">
+      Skor Mencocokkan: 50 / 50 ⭐
+     </div>
+     <p style="font-size: 1.2rem; color: #333; margin: 20px 0; font-weight: 600;">Wah! Semua tantangan sudah selesai! Kamu hebat! 🌟</p><button class="btn-play btn-primary" onclick="goToSlide('slide-final')" style="margin-top: 20px;"> Lihat Hasil Akhir! 🏅 </button>
+    </div>
+   </div><!-- FINAL SLIDE -->
+   <div class="slide" id="slide-final">
+    <div class="card-content">
+     <h2 style="font-size: 2.5rem; color: #43e97b; margin-bottom: 20px;">🏆🏆🏆 SELAMAT! 🏆🏆🏆</h2>
+     <div class="emoji-large bounce-animation">
+      👑
+     </div>
+     <h3 id="final-player-name" style="font-size: 2rem; color: #667eea; margin: 20px 0;">Penjelajah IPAS!</h3>
+     <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 30px; border-radius: 20px; margin: 20px 0;">
+      <p style="font-size: 1.5rem; font-weight: bold; margin: 10px 0;">Total Skor Akhir:</p>
+      <p style="font-size: 3rem; font-weight: 900; margin: 10px 0;">150 / 150 ⭐⭐⭐</p>
+      <p style="font-size: 1.2rem; margin: 10px 0;">Master IPAS Certified! 🎓</p>
+     </div>
+     <div style="text-align: left; background: rgba(255,255,255,0.5); padding: 20px; border-radius: 15px; margin: 20px 0;">
+      <h4 style="color: #667eea; font-size: 1.3rem; margin-bottom: 15px;">📚 Apa yang Kamu Pelajari:</h4>
+      <ul style="font-size: 1rem; color: #333; line-height: 1.8;">
+       <li>✅ Ekosistem adalah hubungan semua makhluk hidup dan benda tak hidup</li>
+       <li>✅ Rantai makanan menunjukkan siapa yang memakan siapa</li>
+       <li>✅ Siklus air terus berputar: penguapan → kondensasi → presipitasi → aliran permukaan</li>
+       <li>✅ Energi matahari, air, angin, panas, dan listrik sangat penting untuk kehidupan</li>
+       <li>✅ Kita harus menjaga kelestarian alam dan energi</li>
+      </ul>
+     </div>
+     <div class="tips-box" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; border: none; font-size: 1.1rem; text-align: center;">
+      💪 Teruskan semangat belajarmu! Alam dan energi masih banyak hal seru yang bisa dipelajari! 🌍⚡🌿
+     </div>
+     <div class="nav-buttons"><button class="btn-nav btn-secondary" onclick="goToSlide('slide-intro')">← Main Ulang</button> <button class="btn-nav btn-primary" onclick="downloadCertificate()">Cetak Sertifikat 📜</button>
+     </div>
+    </div>
+   </div><!-- FOOTER COPYRIGHT -->
+   <div style="text-align: center; padding: 20px; background: rgba(102, 126, 234, 0.1); border-top: 2px solid rgba(102, 126, 234, 0.3); margin-top: auto;">
+    <p style="color: #000; font-size: 0.85rem; margin: 0;">© 2026 Petualangan Seru IPAS. All Rights Reserved.</p>
+    <p style="color: #000; font-size: 0.8rem; margin: 5px 0 0 0;">Alumni Pejuang Digital - Cendy Chaterine Manopo</p>
+   </div>
+  </div>
+  <div class="audio-controls" id="audio-toggle" onclick="toggleAudio()"><span id="audio-icon">🔊</span>
+   <p id="audio-label">BGM On</p>
+  </div>
+  <script>
+    // Element SDK Configuration
+    const defaultConfig = {
+      game_title: "Petualangan Seru IPAS",
+      player_name: ""
+    };
+
+    let currentConfig = { ...defaultConfig };
+
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        currentConfig = config;
+        const titleEl = document.getElementById('game-title');
+        if (titleEl) {
+          titleEl.textContent = config.game_title || defaultConfig.game_title;
+        }
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ["game_title", config.game_title || defaultConfig.game_title],
+        ["player_name", config.player_name || ""]
+      ])
+    });
+
+    // Game state
+    let playerName = "";
+    let currentScore = 0;
+    let selectedEnergy = null;
+    let matchedPairs = 0;
+    const maxMatches = 5;
+
+    // Navigate between slides
+    function goToSlide(slideId) {
+      document.querySelectorAll('.slide').forEach(slide => {
+        slide.classList.remove('active');
+      });
+      document.getElementById(slideId).classList.add('active');
+    }
+
+    // Start game
+    function startGame() {
+      playerName = document.getElementById('player-input').value || "Penjelajah";
+      if (playerName.trim() === "") {
+        playerName = "Penjelajah";
+      }
+      document.getElementById('welcome-text').textContent = `Selamat datang, ${playerName}!`;
+      goToSlide('slide-game-intro');
+    }
+
+    // Check answer for quiz and image questions
+    function checkAnswer(slideId, answer) {
+      const correctAnswers = {
+        'quiz-q1': 'a',
+        'quiz-q2': 'a',
+        'quiz-q3': 'a',
+        'quiz-q4': 'a',
+        'quiz-q5': 'a',
+        'image-q1': 'a',
+        'image-q2': 'b',
+        'image-q3': 'c',
+        'image-q4': 'a',
+        'image-q5': 'a'
+      };
+
+      const isCorrect = answer === correctAnswers[slideId];
+      const slide = document.getElementById(slideId);
+      const buttons = slide.querySelectorAll('.option-btn');
+
+      // Disable all buttons
+      buttons.forEach(btn => btn.disabled = true);
+
+      // Mark selected button
+      buttons.forEach(btn => {
+        if (btn.onclick.toString().includes(`'${answer}'`)) {
+          btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+          if (isCorrect) btn.classList.remove('selected');
+        }
+      });
+
+      // Update feedback
+      const feedbackSlideId = slideId + '-feedback';
+      const feedbackSlide = document.getElementById(feedbackSlideId);
+      const feedbackText = feedbackSlide.querySelector('.feedback-message');
+      const feedbackEmoji = feedbackSlide.querySelector('.emoji-large');
+
+      if (isCorrect) {
+        currentScore += 10;
+        feedbackText.classList.remove('feedback-incorrect');
+        feedbackText.classList.add('feedback-correct');
+        feedbackText.textContent = '✨ Benar! Selamat! ✨';
+        feedbackEmoji.textContent = '🎉';
+      } else {
+        feedbackText.classList.remove('feedback-correct');
+        feedbackText.classList.add('feedback-incorrect');
+        feedbackText.textContent = '❌ Jawaban Salah, Coba Lagi! ❌';
+        feedbackEmoji.textContent = '😅';
+      }
+
+      // Show feedback slide after delay
+      setTimeout(() => goToSlide(feedbackSlideId), 500);
+    }
+
+    // Initialize matching game
+    function initMatching() {
+      matchedPairs = 0;
+      selectedEnergy = null;
+      goToSlide('matching-game');
+    }
+
+    // Select match item
+    function selectMatchItem(element) {
+      if (element.classList.contains('matched')) return;
+
+      const type = element.dataset.type;
+      const id = element.dataset.id;
+
+      if (type === 'energy') {
+        // Deselect previous energy if any
+        document.querySelectorAll('[data-type="energy"].selected').forEach(el => {
+          el.classList.remove('selected');
+        });
+        element.classList.add('selected');
+        selectedEnergy = { element, id };
+      } else if (type === 'example' && selectedEnergy) {
+        // Check if it's a match
+        if (selectedEnergy.id === id) {
+          // Correct match
+          selectedEnergy.element.classList.add('matched');
+          selectedEnergy.element.classList.remove('selected');
+          element.classList.add('matched');
+          matchedPairs++;
+          currentScore += 10;
+
+          // Update progress
+          document.getElementById('matched-count').textContent = matchedPairs;
+          document.getElementById('matching-progress').style.width = (matchedPairs / maxMatches * 100) + '%';
+
+          if (matchedPairs === maxMatches) {
+            setTimeout(() => goToSlide('slide-matching-complete'), 600);
+          }
+
+          selectedEnergy = null;
+        } else {
+          // Wrong match - show briefly then reset
+          element.classList.add('incorrect');
+          setTimeout(() => {
+            element.classList.remove('incorrect');
+            selectedEnergy.element.classList.remove('selected');
+            selectedEnergy = null;
+          }, 500);
+        }
+      }
+    }
+
+    // Download certificate (simple simulation)
+    function downloadCertificate() {
+      const certificateText = `
+SERTIFIKAT KEUNGGULAN
+═══════════════════════════════════════
+
+Diberikan kepada:
+${playerName}
+
+Karena telah berhasil menyelesaikan
+"Petualangan Seru IPAS: Jelajah Ekosistem dan Energi"
+
+Skor Akhir: 150 / 150 ⭐⭐⭐
+Status: MASTER IPAS CERTIFIED
+
+Tanggal: ${new Date().toLocaleDateString('id-ID')}
+
+Teruslah belajar dan jaga kelestarian alam! 🌍
+
+═══════════════════════════════════════
+      `;
+
+      const element = document.createElement('a');
+      element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(certificateText));
+      element.setAttribute('download', `Sertifikat_${playerName}.txt`);
+      element.style.display = 'none';
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+    }
+
+    // Initialize
+    lucide.createIcons();
+  </script>
+  <script>
+    // Audio Control Functions
+    let isMuted = false;
+    const bgmAudio = document.getElementById('bgm');
+    const audioToggle = document.getElementById('audio-toggle');
+    const audioIcon = document.getElementById('audio-icon');
+    const audioLabel = document.getElementById('audio-label');
+
+    function toggleAudio() {
+      isMuted = !isMuted;
+      
+      if (isMuted) {
+        bgmAudio.pause();
+        audioIcon.textContent = '🔇';
+        audioLabel.textContent = 'BGM Off';
+      } else {
+        bgmAudio.play().catch(err => console.log('Audio play failed:', err));
+        audioIcon.textContent = '🔊';
+        audioLabel.textContent = 'BGM On';
+      }
+    }
+
+    // Start playing BGM when page loads
+    window.addEventListener('load', () => {
+      bgmAudio.play().catch(err => console.log('Audio autoplay blocked:', err));
+    });
+
+    // Pause BGM when leaving page
+    window.addEventListener('beforeunload', () => {
+      bgmAudio.pause();
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e669684a31f9a2b',t:'MTc3NTIwMzczMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
